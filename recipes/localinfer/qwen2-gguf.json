@@ -1,0 +1,20 @@
+{
+  "id": "localinfer/qwen2-gguf",
+  "version": "1.0.0",
+  "title": "Qwen2 · GGUF · 解码采样 · Sampling",
+  "backendId": "llamacpp",
+  "format": "gguf",
+  "match": { "architecture": "qwen2" },
+  "presets": [
+    {
+      "id": "greedy",
+      "title": "贪心 · Greedy",
+      "options": { "temp": 0 }
+    },
+    {
+      "id": "sample",
+      "title": "采样 · Top P 0.9",
+      "options": { "top-k": 40, "temp": 0.7, "top-p": 0.9 }
+    }
+  ]
+}

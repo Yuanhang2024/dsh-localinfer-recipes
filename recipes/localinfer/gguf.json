@@ -1,0 +1,30 @@
+{
+  "id": "localinfer/gguf",
+  "version": "1.0.0",
+  "title": "GGUF · llama.cpp",
+  "backendId": "llamacpp",
+  "format": "gguf",
+  "presets": [
+    {
+      "id": "inherit",
+      "title": "沿用本机设置 · Local defaults",
+      "options": {}
+    },
+    {
+      "id": "single",
+      "title": "单路 · 4K pool · 1 slot",
+      "options": {
+        "ctx-size": 4096,
+        "parallel": 1
+      }
+    },
+    {
+      "id": "pair",
+      "title": "双路 · 8K pool · 2 slots",
+      "options": {
+        "ctx-size": 8192,
+        "parallel": 2
+      }
+    }
+  ]
+}

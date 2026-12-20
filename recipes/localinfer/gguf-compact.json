@@ -1,0 +1,19 @@
+{
+  "id": "localinfer/gguf-compact",
+  "version": "1.0.0",
+  "title": "GGUF · 小预填批次 · Small batches",
+  "backendId": "llamacpp",
+  "format": "gguf",
+  "presets": [
+    {
+      "id": "short",
+      "title": "短上下文 · 2K pool · 1 slot",
+      "options": { "ctx-size": 2048, "parallel": 1, "batch-size": 256, "ubatch-size": 128 }
+    },
+    {
+      "id": "medium",
+      "title": "中等上下文 · 8K pool · 1 slot",
+      "options": { "ctx-size": 8192, "parallel": 1, "batch-size": 512, "ubatch-size": 256 }
+    }
+  ]
+}

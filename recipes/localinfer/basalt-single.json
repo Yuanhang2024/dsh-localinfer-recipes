@@ -1,0 +1,19 @@
+{
+  "id": "localinfer/basalt-single",
+  "version": "1.0.0",
+  "title": "Basalt · 单路 · Single slot",
+  "backendId": "basalt",
+  "format": "basalt",
+  "presets": [
+    {
+      "id": "short",
+      "title": "短上下文 · 2K context",
+      "options": { "max-context": 2048, "max-running": 1 }
+    },
+    {
+      "id": "medium",
+      "title": "中等上下文 · 8K context",
+      "options": { "max-context": 8192, "max-running": 1 }
+    }
+  ]
+}

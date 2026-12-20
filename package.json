@@ -1,0 +1,15 @@
+{
+  "name": "dsh-localinfer-recipes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Data-only community directory for LocalInfer v2 recipes",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test test/catalog.test.mjs",
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "check:plugin": "node scripts/check-plugin.mjs"
+  }
+}
