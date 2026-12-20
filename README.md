@@ -49,7 +49,7 @@ Use Node.js 22 or later. No install, network or GPU is needed to build. Copy e.g
 | `basalt` / `basalt` | `max-context` 128–1048576, `max-running` 1–8 |
 
 ```sh
-node --test test/catalog.test.mjs
+node --test test/catalog.test.mjs test/submission.test.mjs
 node scripts/build.mjs
 node scripts/build.mjs --check
 ```
@@ -58,6 +58,6 @@ Open a pull request **with only your recipe JSON**. Do not stage the generated i
 
 ## Maintainers
 
-Review namespace ownership, the diff, data rights, resource implications and any upstream pins independently. Impostor names are possible. **Verification and publishing are manual.** In a trusted checkout use `node scripts/build.mjs --base /path/to/previous-index.json` in place of the build step to compare against the published index. Do not run scripts from a contributor's fork. See the [maintainer checklist](CONTRIBUTING.md#maintainers).
+[Recipe directory](https://github.com/Yuanhang2024/dsh-localinfer-recipes/actions/workflows/catalog.yml) automatically checks the PR file scope, fields, versions and candidate build. **Passing does not merge or publish.** Review namespace ownership, the diff, data rights, resource implications and upstream pins independently. In a trusted checkout use `node scripts/build.mjs --base /path/to/previous-index.json` in place of the build step to compare against the published index. Do not run scripts from a contributor's fork. See the [maintainer checklist](CONTRIBUTING.md#maintainers).
 
 **Before release**, run the three commands above on the merged branch, review and commit the refreshed `index.json` yourself. Until then subscribers still see the preceding committed catalog. The build is deterministic, rejects links, and enforces 1–128 recipes and a 512 KiB index limit. For a joint release run `node scripts/check-plugin.mjs /path/to/dsh-localinfer` to compare the validator byte for byte and verify matching bundled examples. Keep changes to this protocol coordinated with LocalInfer.

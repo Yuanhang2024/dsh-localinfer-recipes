@@ -49,7 +49,7 @@ https://raw.githubusercontent.com/Yuanhang2024/dsh-localinfer-recipes/main/index
 | `basalt` / `basalt` | `max-context` 128–1048576，`max-running` 1–8 |
 
 ```sh
-node --test test/catalog.test.mjs
+node --test test/catalog.test.mjs test/submission.test.mjs
 node scripts/build.mjs
 node scripts/build.mjs --check
 ```
@@ -58,6 +58,6 @@ node scripts/build.mjs --check
 
 ## 维护者
 
-请独立审核投稿人归属、实际差异、数据授权、资源影响和上游版本，不能只看前缀。**当前由维护者手动校验和发布。** 在可信检出中将上面的构建步骤换为 `node scripts/build.mjs --base /path/to/previous-index.json`，与已发布目录比较。不要运行投稿分支提供的脚本。详见[维护者清单](CONTRIBUTING.md#maintainers)。
+[Recipe directory](https://github.com/Yuanhang2024/dsh-localinfer-recipes/actions/workflows/catalog.yml) 自动检查每个投稿 PR 的文件范围、字段、版本和目录构建。**检查通过不会自动合并或发布。** 请独立审核投稿人归属、实际差异、数据授权、资源影响和上游版本。在可信检出中将上面的构建步骤换为 `node scripts/build.mjs --base /path/to/previous-index.json`，与已发布目录比较。不要运行投稿分支提供的脚本。详见[维护者清单](CONTRIBUTING.md#maintainers)。
 
 **发布前**在合并后的分支运行上述三条命令，审阅并手动提交更新后的 `index.json`；在此之前，订阅者仍会读到上一次提交的目录。构建结果可复现，不接受链接文件或链接目录，限制为 1–128 条配方、索引不超过 512 KiB。与插件同步发行时运行 `node scripts/check-plugin.mjs /path/to/dsh-localinfer`，逐字节检查协议校验器，并对照内置示例。协议变动须与 LocalInfer 协调。

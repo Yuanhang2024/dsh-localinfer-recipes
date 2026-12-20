@@ -1,0 +1,56 @@
+name: Recipe directory
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: validator
+    steps:
+      # On a PR, run the base branch's tools, never scripts from the proposed tree.
+      - name: Check out the validator
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          path: validator
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          fetch-depth: ${{ github.event_name == 'pull_request' && 1 || 0 }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Test directory rules and isolated PR submissions
+        run: node --test test/catalog.test.mjs test/submission.test.mjs
+      - name: Check out the PR merge as data only
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          path: proposed
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify one recipe, versions and candidate catalog
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-submission.mjs ../proposed
+      - name: Rebuild against the previous published index
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
+            git show "${BEFORE:?}:index.json" > "${RUNNER_TEMP:?}/previous-index.json"
+            node scripts/build.mjs --base "$RUNNER_TEMP/previous-index.json"
+          fi
+          node scripts/build.mjs --check
+          if ! git diff --quiet -- index.json; then
+            echo '::notice::The build is valid. A maintainer must review and commit index.json before subscribers see these changes.'
+          fi
