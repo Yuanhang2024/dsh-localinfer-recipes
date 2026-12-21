@@ -1,12 +1,23 @@
 # LocalInfer 配方市场
 
-[English](README.md) · [投稿指南](CONTRIBUTING.md) · [配方示例](recipes/) · [下载 LocalInfer 插件](https://github.com/Yuanhang2024/dsh-localinfer/releases/tag/v0.9.0-rc.2)
+[English](README.md) · [投稿指南](CONTRIBUTING.md) · [配方示例](recipes/) · [市场 v1.1.0](https://github.com/Yuanhang2024/dsh-localinfer-recipes/releases/tag/v1.1.0) · [下载 LocalInfer 插件](https://github.com/Yuanhang2024/dsh-localinfer/releases/tag/v0.9.0)
 
 每条配方为指定格式的权重选择后端，并提供一组命名预设。本仓库**只分发 JSON 配方数据**，不分发权重、运行时、模型启动脚本或旧版双机 Mia v1 部署定义。来源名、投稿人前缀、校验通过或 CI 成功都**不代表可信代码身份、硬件兼容认证或模型实测**。
 
+## 两份目录，两个用途
+
+| 入口 | 内容 | 操作边界 |
+|---|---|---|
+| [v2 配方](index.json) | llama.cpp / GGUF、Basalt 参数和适用权重 | 预览部署，确认后新建实例 |
+| [v3 上游收录](index-v3.json) | MiaAI-Lab 与 JRB AI 项目的来源、提交、许可、权重和硬件 | 离线查看，或打开已存在的匹配方案 |
+
+**收录由 LocalInfer 整理，不是原作者投稿、推荐或本机推理实测。** [来源与第三方声明](UPSTREAM.md) · [认领、纠错、撤下](CLAIMS.md) · [检查更新](UPDATES.md)
+
+在 **LocalInfer 0.9.0** 打开 **模型库 → 配方市场 → 上游收录**。不必添加新来源。默认离线浏览随包快照，手动检查更新时只获取本仓库的 v3 快照。不要把 v3 当作 v2 配方导入。双机 Mia DeepSeek V4.1 Flash 1214 只关联与内置模板的版本、引擎、权重和 TP2 拓扑都匹配的现有方案；其他单机项目目前不提供部署按钮。v3 只收录元数据，不接受任意构建或控制指令。
+
 ## 使用目录
 
-在 **LocalInfer 0.9.0-rc.2** 中启用主程序和「配方与市场」。打开 **模型库 → 配方市场 → 管理来源 → 添加 GitHub 来源**，粘贴下方地址，点 **添加并获取目录**。稳定版 0.7.1 没有配方市场。
+在 **LocalInfer 0.9.0** 中启用主程序和「配方与市场」。打开 **模型库 → 配方市场 → 管理来源 → 添加 GitHub 来源**，粘贴下方地址，点 **添加并获取目录**。已有 v2 订阅无需更改地址。
 
 ```text
 https://raw.githubusercontent.com/Yuanhang2024/dsh-localinfer-recipes/main/index.json
@@ -14,7 +25,7 @@ https://raw.githubusercontent.com/Yuanhang2024/dsh-localinfer-recipes/main/index
 
 - **在线**：添加一次，后续手动点「刷新」。如需固定快照，把 `main` 换成完整提交号。不要附带凭据、查询、片段或重定向。浏览缓存不访问 GitHub，也不会上传本机清单。
 - **离线**：在「离线导入」中粘贴 [v2 索引](index.json)的**完整内容**，填写来源名。只有替换同一来源时才复用该名称。不能将市场 ZIP 当成插件安装，也不能将单条投稿当作整份目录。
-- **部署前**：核对来源、权重、后端、资源和参数。首批 6 条中有 3 条也随 RC2 内置，不同来源互相独立。刷新目录不会启动模型或覆盖已有实例。
+- **部署前**：核对来源、权重、后端、资源和参数。6 条 v2 配方中有 3 条也随插件内置，不同来源互相独立。刷新目录不会启动模型或覆盖已有实例。
 
 ### 示例数据来源
 
@@ -58,6 +69,21 @@ node scripts/build.mjs --check
 
 ## 维护者
 
+**单人维护建议**：需要时运行 `node scripts/watch-upstream.mjs` 或手动触发上游检查，优先核对许可和运行文件变化，再处理其他差异。观测报告只作为待办，不能替代原始差异和许可检查。仅在自己明确选择一个项目时可请求生成草稿 PR，不能借此合并、发布或认领。没有默认定时器，也不依赖 AI 服务。
+
+**维护上游记录**：`indexed` 只作索引；`curated` 为维护者整理；`community` 为社区适配；`author` 须人工核实并关联本仓库的公开认领编号。L1 参数、L2 部署、L3 运行时、L4 集群表示复杂度，不是信任等级。首次收录均为 `metadata`。每个上游项目仅一个稳定 ID，身份由仓库路径和固定提交追溯。普通 PR 不能改 v3 收录、声明作者或提交生成文件。
+
+在可信副本中逐项核实后调整 `curated/<owner>/<slug>.json` 并提高记录版本。撤下时保留同一 ID，设 `retired: true` 和 `adapter: "none"`；不能复活。先存好上次发布的 v3 索引，再运行以下命令。v3 记录及索引须由维护者一起审阅、一起提交，与下方 v2 投稿和发布流程不同。若只是更新市场而不联发插件，跳过最后一步。
+
+```sh
+node --test
+node scripts/build-curated.mjs --base /path/to/previous-index-v3.json
+node scripts/build-curated.mjs --check
+node scripts/check-plugin.mjs /path/to/dsh-localinfer
+```
+
+### v2 投稿与发布
+
 [Recipe directory](https://github.com/Yuanhang2024/dsh-localinfer-recipes/actions/workflows/catalog.yml) 自动检查每个投稿 PR 的文件范围、字段、版本和目录构建。**检查通过不会自动合并或发布。** 请独立审核投稿人归属、实际差异、数据授权、资源影响和上游版本。在可信检出中将上面的构建步骤换为 `node scripts/build.mjs --base /path/to/previous-index.json`，与已发布目录比较。不要运行投稿分支提供的脚本。详见[维护者清单](CONTRIBUTING.md#maintainers)。
 
-**发布前**在合并后的分支运行上述三条命令，审阅并手动提交更新后的 `index.json`；在此之前，订阅者仍会读到上一次提交的目录。构建结果可复现，不接受链接文件或链接目录，限制为 1–128 条配方、索引不超过 512 KiB。与插件同步发行时运行 `node scripts/check-plugin.mjs /path/to/dsh-localinfer`，逐字节检查协议校验器，并对照内置示例。协议变动须与 LocalInfer 协调。
+**发布前**在合并后的分支运行[投稿校验](#投稿一条配方)，审阅并手动提交更新后的 `index.json`；在此之前，订阅者仍会读到上一次提交的目录。构建结果可复现，不接受链接文件或链接目录，限制为 1–128 条配方、索引不超过 512 KiB。与插件同步发行时运行 `node scripts/check-plugin.mjs /path/to/dsh-localinfer`，逐字节检查协议校验器，并对照内置示例。协议变动须与 LocalInfer 协调。

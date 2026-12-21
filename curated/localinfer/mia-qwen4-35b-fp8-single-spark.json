@@ -1,0 +1,33 @@
+{
+  "id": "localinfer/mia-qwen4-35b-fp8-single-spark",
+  "version": "1.0.0",
+  "title": "Qwen4-35B-A3B FP8 on one DGX Spark",
+  "source": "indexed",
+  "maintainer": "Yuanhang2024",
+  "level": 3,
+  "checkedAt": "2026-12-20",
+  "upstream": {
+    "repo": "MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark",
+    "author": "MiaAI-Lab",
+    "commit": "9d5ad0d9143afea23876a37e557eddc2b4670fc4",
+    "license": "Apache-2.0",
+    "licenseFile": "LICENSE",
+    "noticeFile": "NOTICE"
+  },
+  "runtime": { "engine": "tensorfold" },
+  "weights": [
+    {
+      "repo": "Qwen/Qwen4-35B-A3B-FP8",
+      "revision": "96ea0a8503cae69ab63ba4710bce595e50d2998e",
+      "format": "FP8"
+    },
+    {
+      "repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
+      "revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
+      "format": "BF16"
+    }
+  ],
+  "hardware": { "platform": "dgx-spark", "nodes": 1 },
+  "adapter": "none",
+  "evidence": "metadata"
+}

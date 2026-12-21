@@ -2,11 +2,13 @@
 
 [Fork 市场仓库](https://github.com/Yuanhang2024/dsh-localinfer-recipes/fork) · [查看示例](recipes/localinfer/) · [创建 PR](https://github.com/Yuanhang2024/dsh-localinfer-recipes/compare) · [English](#english)
 
-**每个 PR 只提交一个配方 JSON。** 不需要安装依赖、使用 GPU 或调用大模型。投稿目标是 `Yuanhang2024/dsh-localinfer-recipes` 的 `main`，不是插件仓库。数据按照 [MIT](LICENSE) 授权，不改变上游模型许可。
+**每个配方 PR 只提交一个 v2 配方 JSON。** 不需要安装依赖、使用 GPU 或调用大模型。投稿目标是 `Yuanhang2024/dsh-localinfer-recipes` 的 `main`，不是插件仓库。数据按照 [MIT](LICENSE) 授权，不改变上游模型许可。
+
+如果想认领、纠正、撤下 v3 上游条目，请走[收录请求](CLAIMS.md)，不要直接修改 `curated/`、认领标识或 `index-v3.json`。建议新项目时提供固定提交和许可链接即可，不必粘贴原文或脚本。[上游变化报告](UPDATES.md)单独审核，不是配方投稿、作者证明或部署指令。
 
 ## 1. 从调好的实例导出，或复制示例
 
-- 在 LocalInfer 0.9.0-rc.2 启用「配方与市场」，打开 **模型库 → 权重管理 → 已有实例 → 导出配方**。选择已保存的参数或具名预设，点 **生成 JSON → 复制 JSON**。导出是本地草稿，不会自动投稿。
+- 在 LocalInfer 0.9.0 启用「配方与市场」，打开 **模型库 → 权重管理 → 已有实例 → 导出配方**。选择已保存的参数或具名预设，点 **生成 JSON → 复制 JSON**。导出是本地草稿，不会自动投稿。
 - **只取 `recipes[0]` 对象**，不要复制外层的 `formatVersion` 和 `recipes` 数组。将 `draft/…` 改成自己的公开 ID，检查标题和数值。只有公开数字参数能导出，不支持的字段请勿手工补入。
 - 没有实例？可以参考 [通用 GGUF](recipes/localinfer/gguf-compact.json)、[按架构匹配](recipes/localinfer/qwen2-gguf.json)、[固定权重](recipes/localinfer/qwen25-05b-q4-k-m.json) 或 [Basalt](recipes/localinfer/basalt-single.json)。市场只接收 `llamacpp` + `gguf`、`basalt` + `basalt`，不接收构建脚本、Mia 双机控制器或其他后端启动命令。
 
@@ -81,6 +83,8 @@ https://raw.githubusercontent.com/Yuanhang2024/dsh-localinfer-recipes/main/index
 
 ## English
 
+For v3 claims, corrections and withdrawals use [the curation process](CLAIMS.md), not a recipe PR. To suggest a project, provide a pinned public source and license links, not copied text or scripts. [Upstream reports](UPDATES.md) are reviewed separately; they are not recipes, proof of authorship or deployment instructions.
+
 Fork this directory and work on a branch. Submit **one** UTF-8 JSON object, no BOM, ≤16 KiB, at `recipes/<owner>/<slug>.json`. Match the ID to the path, e.g. `river/short-chat` above. From LocalInfer **Model library → Weights → Existing instances → Export recipe**, extract only `recipes[0]`, replace the draft ID, and review every value. See the [allowed options](README.md#submit-one-recipe). Preserve published IDs and increment `X.Y.Z` for every change. No paths, credentials, endpoints, logs, scripts or weights.
 
 Run the three Node.js 22+ commands above with Git installed. Stage only your JSON, not the generated index. Open a PR against `Yuanhang2024/dsh-localinfer-recipes:main`. State the use case, upstream license and what you actually verified. Submissions are MIT-licensed.
@@ -89,7 +93,7 @@ Open **Checks → Recipe directory → verify**. First-time contributors may nee
 
 ## Maintainers
 
-自动检查只有仓库读取权限，不会提交、合并或发布。请复核 PR 的实际差异、归属、数据授权、资源风险和公开权重来源。如 `main` 已前进，合并前请基于最新分支再核验。不要运行 Fork 中的脚本。每次 `main` 推送后，CI 在临时检出中对照推送前的索引重新构建；若出现待发布提示，订阅者仍看到旧目录。
+投稿校验工作流只有仓库读取权限，不会提交、合并或发布。请复核 PR 的实际差异、归属、数据授权、资源风险和公开权重来源。如 `main` 已前进，合并前请基于最新分支再核验。不要运行 Fork 中的脚本。每次 `main` 推送后，CI 在临时检出中对照推送前的索引重新构建；若出现待发布提示，订阅者仍看到旧目录。单独的上游工作流只有显式请求草稿时才需要写入权限。参阅 [v3 维护步骤](README.zh-CN.md#维护者)。
 
 在可信检出中保留发布前的索引，用 `node scripts/build.mjs --base /path/to/previous-index.json` 检查禁止降级、同版本改写、删除或重命名，再单独运行 `node scripts/build.mjs --check`。审阅生成差异后由维护者提交索引，核对 Raw 地址。协议改动须与插件协调。
 

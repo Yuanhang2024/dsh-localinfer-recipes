@@ -1,12 +1,23 @@
 # LocalInfer Recipe Market
 
-[简体中文](README.zh-CN.md) · [Submit a recipe / 投稿指南](CONTRIBUTING.md) · [Examples](recipes/) · [LocalInfer plugin](https://github.com/Yuanhang2024/dsh-localinfer/releases/tag/v0.9.0-rc.2)
+[简体中文](README.zh-CN.md) · [Submit a recipe / 投稿指南](CONTRIBUTING.md) · [Examples](recipes/) · [Market v1.1.0](https://github.com/Yuanhang2024/dsh-localinfer-recipes/releases/tag/v1.1.0) · [LocalInfer plugin](https://github.com/Yuanhang2024/dsh-localinfer/releases/tag/v0.9.0)
 
 A recipe pairs a weight format and backend with named tuning presets. This repository distributes **JSON data only**, not weights, runtimes, scripts for model launch, or the older two-host Mia v1 deployment definitions. A source, owner slug, valid file or passing CI check is **not** a trusted code identity, hardware certification, or evidence that a model has been run.
 
+## Two catalogs, different jobs
+
+| Catalog | Content | What it enables |
+|---|---|---|
+| [v2 recipes](index.json) | llama.cpp / GGUF and Basalt presets and weight matches | Preview and confirm a new instance |
+| [v3 upstream projects](index-v3.json) | MiaAI-Lab and JRB AI: provenance, commits, licenses, weights and hardware | Browse offline or open an existing matching plan |
+
+**Listings are compiled by LocalInfer, not submissions or endorsements by the original authors or evidence of inference.** [Sources and third-party notices](UPSTREAM.md) · [Claim, correct or withdraw](CLAIMS.md) · [Check for changes](UPDATES.md)
+
+In **LocalInfer 0.9.0**, open **Model library → Recipe market → Upstream projects**. No source setup is required. Browse the bundled snapshot offline or explicitly refresh it from this repository. Do not import v3 as a v2 recipe. Only the two-node Mia DeepSeek V4.1 Flash 1214 reference can link to an existing plan whose version, engine, weights and TP2 topology match the bundled template. Single-node listings have no launch action. No arbitrary build or controller instructions are accepted.
+
 ## Use a catalog
 
-In **LocalInfer 0.9.0-rc.2** enable the core and Recipes. Go to **Model library → Recipe market → Manage sources** and add this public GitHub Raw URL. Stable 0.7.1 does not include Recipes.
+In **LocalInfer 0.9.0** enable the core and Recipes. Go to **Model library → Recipe market → Manage sources** and add this public GitHub Raw URL. Existing v2 subscriptions keep the same address.
 
 ```text
 https://raw.githubusercontent.com/Yuanhang2024/dsh-localinfer-recipes/main/index.json
@@ -14,7 +25,7 @@ https://raw.githubusercontent.com/Yuanhang2024/dsh-localinfer-recipes/main/index
 
 - **Online:** add the URL once and refresh manually. To pin a snapshot, replace `main` with its full commit ID. Do not include credentials, query parameters or fragments. No redirects. Browsing the cache does not contact GitHub or upload your inventory.
 - **Offline:** paste the **whole** [v2 index](index.json) into the offline import box and assign a name. Reuse that name only to replace the same source. Do not install the market ZIP as a plugin. A single submission is not an index.
-- **Before deploying:** check the source, weight, backend, resources and settings. Three of the six initial entries also ship with RC2; different sources remain independent. Refreshing a source never starts a model or replaces an existing instance.
+- **Before deploying:** check the source, weight, backend, resources and settings. Three of the six v2 entries also ship with the plugin; different sources remain independent. Refreshing a source never starts a model or replaces an existing instance.
 
 ### Example provenance
 
@@ -58,6 +69,21 @@ Open a pull request **with only your recipe JSON**. Do not stage the generated i
 
 ## Maintainers
 
+**Solo triage:** use `node scripts/watch-upstream.mjs` or the manual upstream check. Start with license and execution-related changes. Observations are review leads; verify the actual diff and terms independently. Only an explicit single-project request can propose a draft PR. It cannot merge, publish or grant a claim. No default schedule or AI service is needed.
+
+**Upstream records:** `indexed` is reference only, `curated` denotes maintainer selection, `community` a community adaptation, and `author` requires human verification and a public claim issue in this repository. L1 preset, L2 deployment, L3 runtime and L4 cluster indicate complexity, not trust. All initial evidence is `metadata`. Keep one stable ID per upstream project. Ordinary PRs cannot change v3 records, claim ownership or submit generated files.
+
+In a trusted checkout verify references, update `curated/<owner>/<slug>.json` and increase its record version. To withdraw, retain its ID, set `retired: true` and `adapter: "none"`; withdrawals are final. Keep a copy of the last published v3 index and run the following. Review and commit v3 records and their generated index together, separately from the v2 PR process. Skip the last command except for joint plugin releases.
+
+```sh
+node --test
+node scripts/build-curated.mjs --base /path/to/previous-index-v3.json
+node scripts/build-curated.mjs --check
+node scripts/check-plugin.mjs /path/to/dsh-localinfer
+```
+
+### v2 submissions and publication
+
 [Recipe directory](https://github.com/Yuanhang2024/dsh-localinfer-recipes/actions/workflows/catalog.yml) automatically checks the PR file scope, fields, versions and candidate build. **Passing does not merge or publish.** Review namespace ownership, the diff, data rights, resource implications and upstream pins independently. In a trusted checkout use `node scripts/build.mjs --base /path/to/previous-index.json` in place of the build step to compare against the published index. Do not run scripts from a contributor's fork. See the [maintainer checklist](CONTRIBUTING.md#maintainers).
 
-**Before release**, run the three commands above on the merged branch, review and commit the refreshed `index.json` yourself. Until then subscribers still see the preceding committed catalog. The build is deterministic, rejects links, and enforces 1–128 recipes and a 512 KiB index limit. For a joint release run `node scripts/check-plugin.mjs /path/to/dsh-localinfer` to compare the validator byte for byte and verify matching bundled examples. Keep changes to this protocol coordinated with LocalInfer.
+**Before release**, run the [v2 submission checks](#submit-one-recipe) on the merged branch, review and commit the refreshed `index.json` yourself. Until then subscribers still see the preceding committed catalog. The build is deterministic, rejects links, and enforces 1–128 recipes and a 512 KiB index limit. For a joint release run `node scripts/check-plugin.mjs /path/to/dsh-localinfer` to compare the validators byte for byte and verify matching bundled examples. Keep changes to this protocol coordinated with LocalInfer.

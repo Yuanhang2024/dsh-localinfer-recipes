@@ -1,0 +1,68 @@
+name: Inspect upstream metadata
+
+on:
+  workflow_dispatch:
+    inputs:
+      id:
+        description: 'Active catalog ID (owner/slug); leave blank to check all'
+        required: false
+        type: string
+      draft:
+        description: 'Open a metadata-only discussion draft for ONE specified ID'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.repository == 'Yuanhang2024/dsh-localinfer-recipes' && github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      observation: ${{ steps.watch.outputs.observation }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - id: watch
+        env:
+          WATCH_ID: ${{ inputs.id }}
+          DRAFT_REQUESTED: ${{ inputs.draft }}
+        run: node scripts/watch-upstream.mjs
+
+  draft:
+    needs: check
+    if: inputs.draft && inputs.id != '' && needs.check.outputs.observation != '' && github.repository == 'Yuanhang2024/dsh-localinfer-recipes' && github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main'
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    concurrency: localinfer-observation
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Recheck one observation and propose a draft, never merge
+        env:
+          WATCH_ID: ${{ inputs.id }}
+          DRAFT_REQUESTED: ${{ inputs.draft }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          OBSERVATION: ${{ needs.check.outputs.observation }}
+          WATCH_TOKEN: ${{ github.token }}
+        run: node scripts/watch-upstream.mjs --open-draft

@@ -29,8 +29,8 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
-      - name: Test directory rules and isolated PR submissions
-        run: node --test test/catalog.test.mjs test/submission.test.mjs
+      - name: Test both directories, observations and claims offline
+        run: node --test
       - name: Check out the PR merge as data only
         if: github.event_name == 'pull_request'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -38,7 +38,7 @@ jobs:
           path: proposed
           fetch-depth: 2
           persist-credentials: false
-      - name: Verify one recipe, versions and candidate catalog
+      - name: Verify one v2 recipe or one non-publishing observation
         if: github.event_name == 'pull_request'
         run: node scripts/check-submission.mjs ../proposed
       - name: Rebuild against the previous published index
@@ -46,9 +46,17 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
         run: |
+          # v3 is maintained as a single reviewed snapshot, never from a PR report.
+          node scripts/build-curated.mjs --check
           if [[ "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
             git show "${BEFORE:?}:index.json" > "${RUNNER_TEMP:?}/previous-index.json"
             node scripts/build.mjs --base "$RUNNER_TEMP/previous-index.json"
+            previous=$(git ls-tree --name-only "$BEFORE" -- index-v3.json)
+            if [[ -n "$previous" ]]; then
+              git show "$BEFORE:index-v3.json" > "$RUNNER_TEMP/previous-v3.json"
+              node scripts/build-curated.mjs --base "$RUNNER_TEMP/previous-v3.json"
+              git diff --exit-code -- index-v3.json
+            fi
           fi
           node scripts/build.mjs --check
           if ! git diff --quiet -- index.json; then

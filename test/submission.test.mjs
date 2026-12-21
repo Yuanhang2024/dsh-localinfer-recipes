@@ -5,14 +5,25 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import test from 'node:test'
 import { renderIndex } from '../lib/directory.js'
+import { validateObservation } from '../lib/upstream-watch.js'
 
 const demo = { id: 'demo/chat', version: '1.0.0', title: 'Chat', backendId: 'llamacpp', format: 'gguf',
   presets: [{ id: 'single', title: 'Chat', options: { parallel: 1 } }] }
 const pending = { ...demo, version: '1.2.0' }
 const file = 'recipes/demo/chat.json'
+const entry = { id:'demo/render', version:'1.0.0', title:'Example', source:'indexed', maintainer:'Example',
+  level:3, checkedAt:'2026-12-20', upstream:{repo:'Example/Render', author:'Example', commit:'b'.repeat(40),
+    tag:'v1.0.0', license:'Apache-2.0', licenseFile:'LICENSE'}, runtime:{engine:'tensorfold'}, weights:[],
+  hardware:{platform:'dgx-spark',nodes:1,tp:1}, adapter:'none', evidence:'metadata' }
+const report = `observations/${entry.id}.json`
+const source = `curated/${entry.id}.json`
+const pretty = data => JSON.stringify(data, null, 2) + '\n'
+const change = () => validateObservation({formatVersion:1, id:entry.id, version:entry.version, repo:entry.upstream.repo,
+  from:entry.upstream.commit, to:'a'.repeat(40), license:'NOASSERTION',
+  changes:{license:0,execution:1,other:0,docs:0},risk:'license'}, entry)
 
 // Exercise the same two-checkout command used on PRs, without a remote repository.
-function submission(t, changes, { executable = false, newerIndex = false } = {}) {
+function submission(t, changes, { executable = false, newerIndex = false, unpublished = false } = {}) {
   const parent = realpathSync(tmpdir()), root = mkdtempSync(join(parent, 'localinfer-pr-'))
   t.after(() => {
     assert.equal(realpathSync(root), root)
@@ -24,13 +35,17 @@ function submission(t, changes, { executable = false, newerIndex = false } = {})
   const env = { PATH: process.env.PATH, HOME: root, TMPDIR: root, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0' }
   const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
     ...args], { cwd, env, timeout: 5000, encoding: 'utf8' })
-  for (const path of ['package.json', 'lib/directory.js', 'lib/recipe-schema.js', 'scripts/check-submission.mjs']) {
+  for (const path of ['package.json', 'lib/directory.js', 'lib/recipe-schema.js', 'scripts/check-submission.mjs',
+    'lib/curated-schema.js','lib/curated-directory.js','lib/upstream-watch.js']) {
     mkdirSync(dirname(join(base, path)), { recursive: true })
     copyFileSync(new URL(`../${path}`, import.meta.url), join(base, path))
   }
   mkdirSync(dirname(join(base, file)), { recursive: true })
   writeFileSync(join(base, file), JSON.stringify(pending))
   writeFileSync(join(base, 'index.json'), renderIndex({ formatVersion: 2, recipes: [newerIndex ? { ...demo, version: '1.4.0' } : demo] }))
+  mkdirSync(dirname(join(base, source)), {recursive:true})
+  writeFileSync(join(base, source), pretty(unpublished ? {...entry,version:'2.0.0'} : entry))
+  writeFileSync(join(base, 'index-v3.json'), pretty({formatVersion:3,entries:[entry]}))
   git(base, 'init', '-q', '-b', 'main')
   git(base, 'add', '.')
   git(base, 'commit', '-qm', 'Base')
@@ -78,4 +93,25 @@ test('protect published and merged-but-not-yet-published versions independently'
   }
   assert.match(submission(t, { [file]: { ...demo, version: '1.3.0' } }, { newerIndex: true }).stderr, /above 1.4.0/)
   assert.match(submission(t, { [file]: JSON.stringify(pending, null, 2) }).stderr, /No recipe change/)
+})
+
+test('an observation is one canonical report on a current upstream pin, not a catalog update', t => {
+  const proposal = { [report]:pretty(change()) }
+  const accepted = submission(t, proposal)
+  assert.equal(accepted.status, 0, accepted.stderr)
+  assert.match(accepted.stdout, /license risk; unverified metadata only, no approval or publication/)
+  assert.match(submission(t, proposal, {unpublished:true}).stderr, /outdated observation/)
+  assert.match(submission(t, {'observations/demo/unknown.json':proposal[report]}).stderr, /Unknown/)
+  for (const path of [source, 'index-v3.json', 'lib/upstream-watch.js', file]) {
+    assert.match(submission(t, {...proposal, [path]:'{}'}).stderr, /one regular/)
+  }
+  assert.match(submission(t, {[source]:{...entry,source:'author',claim:9}}).stderr, /one regular/)
+})
+
+test('reject disguised, oversized, stale and understated observation reports', t => {
+  const data = change()
+  for (const raw of [pretty(data).replace('{', '{"id":"demo/other",'), pretty(data) + ' '.repeat(4097),
+    pretty({...data,version:'0.9.0'}), pretty({...data,risk:'docs'}), pretty({...data,adapter:'none'})]) {
+    assert.notEqual(submission(t,{[report]:raw}).status,0)
+  }
 })

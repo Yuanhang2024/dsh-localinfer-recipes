@@ -1,0 +1,35 @@
+{
+  "id": "localinfer/jrb-ripple-65b-single-spark",
+  "version": "1.0.0",
+  "title": "Ripple-65B Preview on one DGX Spark",
+  "source": "indexed",
+  "maintainer": "Yuanhang2024",
+  "level": 3,
+  "checkedAt": "2026-12-20",
+  "upstream": {
+    "repo": "jrb-ai/ripple-65b-single-spark",
+    "author": "jrb-ai",
+    "commit": "7629635aca725e9624f6807ee89a06724afbb8e7",
+    "license": "Apache-2.0",
+    "licenseFile": "LICENSE"
+  },
+  "runtime": {
+    "engine": "tensorfold",
+    "commit": "f0c3ba95eb9a462b26733aa8269a611641672ddd"
+  },
+  "weights": [
+    {
+      "repo": "ricursiveAI/Ripple-65B-Preview-NVFP4",
+      "revision": "99eea4477a001a41b86914e41feb4b2ed86105e5",
+      "format": "NVFP4"
+    },
+    {
+      "repo": "ricursiveAI/Ripple-65B-Preview-DFlash2",
+      "revision": "35609b3be3dd08a822b3ba1257c1ea5dd6f87632",
+      "format": "BF16"
+    }
+  ],
+  "hardware": { "platform": "dgx-spark", "nodes": 1 },
+  "adapter": "none",
+  "evidence": "metadata"
+}

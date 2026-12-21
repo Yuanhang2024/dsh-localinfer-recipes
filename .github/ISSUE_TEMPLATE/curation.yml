@@ -1,0 +1,46 @@
+name: "认领、纠错或撤下 / Claim, correct or withdraw"
+description: "一条 v3 市场记录 / One v3 Recipe Market listing"
+title: "[Market] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [流程与证明要求 / Process and evidence](https://github.com/Yuanhang2024/dsh-localinfer-recipes/blob/main/CLAIMS.md)
+
+        此处公开。请勿粘贴令牌、联系方式、私有仓库、机器信息或日志。任何人可报错。认领或撤下须由仓库所有者或组织授权代表亲自发起，等维护者回复后再提供上游证明。提交不会自动修改目录。
+
+        Public issue. No tokens, contact details, private repositories, machine details or logs. Anyone may flag errors. For a claim or withdrawal, file as the owner or authorized organization representative and wait for the maintainer's proof request. Filing changes nothing automatically.
+  - type: dropdown
+    id: action
+    attributes:
+      label: "请求 / Request"
+      options:
+        - "claim — 认领维护 / Take responsibility for the listing"
+        - "correct — 纠错 / Report a correction"
+        - "withdraw — 撤下条目 / Withdraw the listing"
+    validations:
+      required: true
+  - type: input
+    id: entry
+    attributes:
+      label: "市场 ID 与版本 / Listing ID and version"
+      description: "从市场或 index-v3.json 复制 / Copy from the market or index-v3.json"
+      placeholder: "namespace/slug 1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: upstream
+    attributes:
+      label: "条目当前上游 / Currently listed GitHub repository"
+      placeholder: "owner/repository"
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: "具体请求和公开依据 / Request and public sources"
+      description: |
+        认领：说明职责和授权范围。纠错：给出原值、新值和固定提交的公开来源。撤下：说明要撤下的范围，不必说明私人理由。请勿添加脚本或秘密信息。
+        Claim: describe your role and authority. Correction: give the old and new values and a public source pinned to a commit. Withdrawal: specify scope; no personal reason needed. No scripts or secrets.
+    validations:
+      required: true
